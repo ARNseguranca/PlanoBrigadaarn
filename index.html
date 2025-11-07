@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Brigada — Visualizador (Pro)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* -------- vars -------- */
+  :root{
+    --bg-900: #f5f5f5;
+    --bg-800: #ffffff;
+    --panel: rgba(232, 224, 224, 0.03);
+    --glass: rgba(255,255,255,0.04);
+    --muted: #000000;
+    --text: #6e6161;
+    --accent: #000000;
+    --accent-2: #000000;
+    --success: #16a34a;
+    --danger: #ef4444;
+    --radius: 14px;
+    --card-shadow: 0 10px 30px rgba(17,24,39,0.6);
+    --glass-border: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.02);
+    --gap: 14px;
+    --maxw: 1200px;
+    --photo-sm:64px;
+    --photo-md:84px;
+    --photo-lg:120px;
+  }
+
+  /* -------- base -------- */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    background: radial-gradient(900px 450px at 10% 8%, rgba(75,107,255,0.06), transparent 6%), linear-gradient(180deg,var(--bg-900), var(--bg-800));
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:18px;
+    display:flex;
+    justify-content:center;
+  }
+
+  /* -------- app layout -------- */
+  .app{
+    width:100%;
+    max-width:var(--maxw);
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  /* -------- header -------- */
+  header.app-header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    padding:14px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid var(--glass-border);
+    box-shadow: var(--card-shadow);
+  }
+  .logo {
+    width:68px;height:68px;border-radius:12px;overflow:hidden;flex-shrink:0;
+    display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    border:2px solid rgba(255,255,255,0.04);
+  }
+  .logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand {
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .brand h1{margin:0;font-size:1.1rem;line-height:1;}
+  .brand p{margin:0;color:var(--muted);font-size:0.88rem}
+
+  /* -------- controls (sticky on mobile) -------- */
+  .controls{
+    display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    position:sticky;top:12px;z-index:20;padding:10px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));border:1px solid var(--glass-2);
+  }
+
+  /* search */
+  .search {
+    display:flex;align-items:center;gap:10px;flex:1 1 300px;min-width:0;padding:8px;border-radius:10px;background: linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border:1px solid rgba(255,255,255,0.02)
+  }
+  .search input{
+    border:0;background:transparent;color:var(--text);font-size:0.95rem;outline:none;width:100%;
+  }
+  .search .btn-icon{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:transparent;border:0;color:var(--muted);cursor:pointer}
+
+  /* chips + selects */
+  .filters {display:flex;gap:8px;align-items:center}
+  .select {
+    background:transparent;border:1px solid rgba(255,255,255,0.03);padding:8px 10px;border-radius:10px;color:var(--text);font-weight:600;min-width:110px;
+  }
+  .chip {
+    display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);font-weight:700;color:var(--muted);cursor:pointer
+  }
+  .chip.active{ color:var(--text); background: linear-gradient(90deg,var(--accent),var(--accent-2)); box-shadow: 0 8px 22px rgba(75,107,255,0.12)}
+
+  /* -------- list grid -------- */
+  .grid {
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:var(--gap);
+  }
+  @media(min-width:760px){ .grid{ grid-template-columns: repeat(2, 1fr); } }
+  @media(min-width:1100px){ .grid{ grid-template-columns: repeat(3, 1fr); } }
+
+  /* -------- card -------- */
+  .card {
+    display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02); transition: transform .14s cubic-bezier(.2,.9,.2,1), box-shadow .14s;
+    cursor:pointer;
+  }
+  .card:hover{ transform: translateY(-6px) scale(1.002); box-shadow: 0 18px 40px rgba(11,26,60,0.6) }
+  .photo {
+    width:var(--photo-md);height:var(--photo-md);border-radius:12px;overflow:hidden;flex-shrink:0;position:relative;border:1px solid rgba(255,255,255,0.03);
+    background: linear-gradient(135deg,#ffffff06,#ffffff02);
+  }
+  .photo img{ width:100%;height:100%;object-fit:cover;display:block }
+  .ini {
+    width:100%;height:100%;display:grid;place-items:center;font-weight:800;color:white;font-size:1.15rem;background:linear-gradient(135deg,#7c3aed,#3b82f6)
+  }
+
+  .meta {
+    display:flex;flex-direction:column;gap:6px;min-width:0;
+  }
+  .meta h3{margin:0;font-size:1rem;line-height:1.05}
+  .meta .role {color:var(--muted);font-weight:600;font-size:0.9rem}
+  .meta .row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .action {
+    display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);font-weight:700;color:var(--muted);
+  }
+  .badge {
+    display:inline-block;padding:6px 10px;border-radius:999px;font-weight:800;color:white;font-size:0.78rem;
+  }
+  .badge.alfa{ background: linear-gradient(90deg,#2c7fe3,#2c7fe3) }
+  .badge.bravo{ background: linear-gradient(90deg,#10b981,#059669) }
+  .badge.charlie{ background: linear-gradient(90deg,#f59e0b,#f97316); color:#111 }
+  .badge.delta{ background: linear-gradient(90deg,#ef4444,#dc2626) }
+  .badge.coordenador{ background: linear-gradient(90deg,#d0f13d,#9edd2a); color:#111 }
+  .badge.subcoordenador{ background: linear-gradient(90deg,#f59e0b,#f97316); color:#111 }
+
+  .obs { color:#cfe3ff; font-size:0.9rem; opacity:0.95; margin-top:4px }
+
+  /* quick actions stack on mobile */
+  .actions-row{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap }
+  .quick { padding:8px 10px; border-radius:10px; font-weight:700; border:0; cursor:pointer; background:rgba(255,255,255,0.02); color:var(--muted) }
+  .quick.call { color:var(--accent); }
+  .quick.mail { color:var(--success) }
+  .quick.copy { color:var(--muted) }
+
+  /* empty / loading */
+  .empty { padding:28px;border-radius:12px;text-align:center;color:var(--muted);border:1px dashed rgba(255,255,255,0.02) }
+
+  /* lightbox */
+  .lightbox { position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(2,6,23,0.9), rgba(2,6,23,0.9));opacity:0;pointer-events:none;transition:opacity .18s ease;z-index:9999 }
+  .lightbox.show{ opacity:1; pointer-events:auto }
+  .lightbox .panel{ max-width:95%; max-height:95%; border-radius:12px; overflow:hidden; box-shadow:0 20px 60px rgba(2,6,23,0.7); background:transparent; display:flex; align-items:center; justify-content:center; position:relative }
+  .lightbox img{ max-width:100%; max-height:100%; display:block }
+  .lightbox .close { position:absolute; top:10px; right:10px; background:rgba(255,255,255,0.03); border-radius:10px; padding:8px; color:var(--text); cursor:pointer; border:1px solid rgba(255,255,255,0.03) }
+
+  /* utilities */
+  .muted { color:var(--muted) }
+  .footer-note { text-align:center;color:var(--muted);font-size:0.9rem;margin-top:6px }
+
+  /* responsive tweaks */
+  @media(max-width:520px){
+    .photo{ width:var(--photo-sm); height:var(--photo-sm); border-radius:10px }
+    header.app-header{ gap:10px }
+    .logo{ width:52px; height:52px }
+    .brand h1{ font-size:1rem }
+  }
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Visualizador da Brigada">
+    <header class="app-header" role="banner">
+      <div class="logo" aria-hidden="true">
+        <!-- substitua pela sua logo -->
+        <img src="image (3).png" alt="Logo">
+      </div>
+      <div class="brand">
+        <h1>Brigada de Incêndio — Painel</h1>
+        <p>Contatos, plantões e funções — toque para ações rápidas</p>
+      </div>
+      <div style="margin-left:auto" class="muted">Última atualização: <span id="lastUpdate">--</span></div>
+    </header>
+
+    <div class="controls" role="region" aria-label="Controles">
+      <div class="search" role="search" aria-label="Pesquisar brigadistas">
+        <button class="btn-icon" id="searchIcon" title="Pesquisar">🔎</button>
+        <input id="search" type="search" placeholder="Pesquisar por nome, função, telefone ou observação" aria-label="Pesquisar">
+        <button id="clearSearch" class="btn-icon" title="Limpar busca">✖</button>
+      </div>
+
+      <div class="filters" role="toolbar" aria-label="Filtros">
+        <select id="plantaoFilter" class="select" aria-label="Filtrar por plantão">
+          <option value="">Todos plantões</option>
+          <option value="alfa">Alfa</option>
+          <option value="bravo">Bravo</option>
+          <option value="charlie">Charlie</option>
+          <option value="delta">Delta</option>
+          <option value="coordenador">COORDENADOR(A) DA BRIGADA</option>
+          <option value="subcoordenador">SUBCOORDENADOR(A) DA BRIGADA</option>
+        </select>
+
+        <div id="chipGroup" style="display:flex;gap:8px;align-items:center">
+          <button class="chip" data-filter="all">Todos</button>
+          <button class="chip" data-filter="withPhoto">Com foto</button>
+          <button class="chip" data-filter="noPhoto">Sem foto</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section id="grid" class="grid" aria-live="polite" aria-busy="true"></section>
+      <div class="footer-note">Se houver divergência nos contatos, comunique a administração.</div>
+    </main>
+  </div>
+
+  <!-- lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="panel">
+      <button class="close" id="lbClose" aria-label="Fechar">✖</button>
+      <img id="lbImg" src="" alt="Foto ampliada">
+    </div>
+  </div>
+
+<script>
+/* =========================
+   Config & Helpers
+   ========================= */
+const BASE_URL = 'https://script.google.com/macros/s/AKfycbxQ5B7NV52JHLfBwLmcHY4HuUVcroo4HXBlCkjW5v_1mWadDnjHn2Hu-24hcZ7KDOYi/exec';
+let DATA = [];
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+function nowIso(){ return new Date().toLocaleString(); }
+function setLastUpdate(){ $('#lastUpdate').textContent = nowIso(); }
+
+function showLoading(){
+  const g = $('#grid');
+  g.innerHTML = '<div class="empty" style="grid-column:1/-1">⏳ Carregando brigadistas...</div>';
+  g.setAttribute('aria-busy','true');
+}
+
+function showEmpty(){
+  const g = $('#grid');
+  g.innerHTML = '<div class="empty" style="grid-column:1/-1">— Nenhum brigadista encontrado —</div>';
+  g.setAttribute('aria-busy','false');
+}
+
+function showError(msg){
+  const g = $('#grid');
+  g.innerHTML = `<div class="empty" style="grid-column:1/-1">❗ Erro: ${msg}</div>`;
+  g.setAttribute('aria-busy','false');
+}
+
+/* sanitizers */
+function escapeHtml(s){ if(!s && s!==0) return ''; return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]); }
+function initials(name){ return (name||'').split(/\s+/).slice(0,2).map(p=>p[0]?.toUpperCase()||'').join(''); }
+function normalizePhone(raw){ if(!raw) return ''; return String(raw).trim(); }
+
+function photoFromRaw(r){
+  // aceita: data:, url, base64 cru, ou campo vazio
+  let raw = r?.photoBase64 || r?.photobase64 || r?.photo || r?.photo_base64 || r?.image || r?.foto || r?.photobase || '';
+  raw = raw && String(raw).trim() || '';
+  if(!raw) return '';
+  if(raw.startsWith('data:')) return raw;
+  if(/^https?:\/\//i.test(raw) || raw.startsWith('/')) return raw;
+  // base64 cru -> prefixa (assume png)
+  return 'data:image/png;base64,' + raw;
+}
+
+/* tokenized search: splits query into tokens and matches all tokens in any field */
+function matchesTokens(item, tokens){
+  if(!tokens || tokens.length===0) return true;
+  const hay = ((item.nome||'') + ' ' + (item.cargo||'') + ' ' + (item.telefone||'') + ' ' + (item.email||'') + ' ' + (item.observacoes||'') + ' ' + (item.plantaoKey||'') + ' ' + (item.plantaoDisplay||'')).toLowerCase();
+  return tokens.every(t => hay.includes(t));
+}
+
+/* normalize plantão: retorna chave canônica e label de exibição */
+function normalizePlantao(raw){
+  const s = (raw||'').toString().trim().toLowerCase();
+  if(!s) return { key: '', display: '' };
+
+  // mapeamentos por palavra-chave (aceita variações)
+  if(s.includes('alfa') || s === 'a' || s === 'alpha') return { key: 'alfa', display: 'Alfa' };
+  if(s.includes('bravo') || s === 'b' || s === 'brava') return { key: 'bravo', display: 'Bravo' };
+  if(s.includes('charlie') || s.includes('charli') || s === 'c') return { key: 'charlie', display: 'Charlie' };
+  if(s.includes('delta') || s === 'd') return { key: 'delta', display: 'Delta' };
+
+  // coordenador / subcoordenador - aceitamos várias formas vindas da planilha
+  if(s.includes('coordenador')) return { key: 'coordenador', display: 'COORDENADOR(A) DA BRIGADA' };
+  if(s.includes('subcoordenador') || s.includes('sub-coordenador') || s.includes('sub coordenador')) return { key: 'subcoordenador', display: 'SUBCOORDENADOR(A) DA BRIGADA' };
+
+  // fallback: capitaliza a primeira letra da string original (limpa caso seja algo diferente)
+  const display = raw.toString().trim();
+  const simple = display.charAt(0).toUpperCase() + display.slice(1);
+  // gerar chave segura (sem espaços, lower)
+  const key = display.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+  return { key, display: simple };
+}
+
+/* =========================
+   Render Cards
+   ========================= */
+function renderCards(list){
+  const g = $('#grid');
+  g.innerHTML = '';
+  g.setAttribute('aria-busy','false');
+  if(!list || list.length===0){ showEmpty(); return; }
+
+  list.forEach(item => {
+    const card = document.createElement('article'); card.className = 'card'; card.tabIndex = 0;
+
+    const photoWrap = document.createElement('div'); photoWrap.className = 'photo';
+    if(item.photo){
+      const img = document.createElement('img'); img.src = item.photo; img.alt = 'Foto de '+(item.nome||''); img.loading='lazy';
+      photoWrap.appendChild(img);
+      img.addEventListener('click', (e)=>{ e.stopPropagation(); openLightbox(item.photo, item.nome); });
+    } else {
+      const ini = document.createElement('div'); ini.className = 'ini'; ini.textContent = initials(item.nome || '');
+      photoWrap.appendChild(ini);
+    }
+
+    const meta = document.createElement('div'); meta.className = 'meta';
+    const h = document.createElement('h3'); h.innerHTML = escapeHtml(item.nome || '—'); meta.appendChild(h);
+
+    if(item.cargo){
+      const role = document.createElement('div'); role.className = 'role'; role.textContent = item.cargo; meta.appendChild(role);
+    }
+
+    const row = document.createElement('div'); row.className = 'row';
+    if(item.telefone){
+      const a = document.createElement('a'); a.className='action'; a.href = 'tel:'+normalizePhone(item.telefone).replace(/[^+\d]/g,'');
+      a.textContent = '📞 ' + item.telefone;
+      a.addEventListener('click', (e)=> e.stopPropagation());
+      row.appendChild(a);
+    }
+    if(item.email){
+      const m = document.createElement('a'); m.className='action'; m.href = 'mailto:'+item.email; m.textContent = '✉️ ' + item.email;
+      m.addEventListener('click', (e)=> e.stopPropagation());
+      row.appendChild(m);
+    }
+    meta.appendChild(row);
+
+    // badge (usa key canônica para classe)
+    if(item.plantaoKey && item.plantaoDisplay){
+      const b = document.createElement('div'); b.className = 'badge ' + (item.plantaoKey||''); b.textContent = item.plantaoDisplay;
+      meta.appendChild(b);
+    }
+
+    // obs
+    if(item.observacoes){
+      const o = document.createElement('div'); o.className='obs'; o.textContent = item.observacoes; meta.appendChild(o);
+    }
+
+    // quick actions
+    const actions = document.createElement('div'); actions.className='actions-row';
+    if(item.telefone){
+      const btnCall = document.createElement('button'); btnCall.className='quick call'; btnCall.textContent='Ligar';
+      btnCall.addEventListener('click', (ev)=>{ ev.stopPropagation(); location.href = 'tel:'+normalizePhone(item.telefone).replace(/[^+\d]/g,''); });
+      actions.appendChild(btnCall);
+
+      const btnCopy = document.createElement('button'); btnCopy.className='quick copy'; btnCopy.textContent='Copiar';
+      btnCopy.addEventListener('click',(ev)=>{ ev.stopPropagation(); navigator.clipboard?.writeText(item.telefone).then(()=> toast('Telefone copiado')); });
+      actions.appendChild(btnCopy);
+    }
+    if(item.email){
+      const btnMail = document.createElement('button'); btnMail.className='quick mail'; btnMail.textContent='Email';
+      btnMail.addEventListener('click',(ev)=>{ ev.stopPropagation(); location.href = 'mailto:'+item.email; });
+      actions.appendChild(btnMail);
+    }
+
+    // append
+    card.appendChild(photoWrap);
+    card.appendChild(meta);
+    meta.appendChild(actions);
+    g.appendChild(card);
+  });
+}
+
+/* simple toast */
+let toastTimer = 0;
+function toast(msg, ms=1500){
+  clearTimeout(toastTimer);
+  let t = document.getElementById('___toast');
+  if(!t){
+    t = document.createElement('div'); t.id='___toast';
+    t.style.position='fixed'; t.style.bottom='18px'; t.style.left='50%'; t.style.transform='translateX(-50%)'; t.style.padding='10px 14px';
+    t.style.background='rgba(0,0,0,0.6)'; t.style.color='white'; t.style.borderRadius='10px'; t.style.zIndex=99999; document.body.appendChild(t);
+  }
+  t.textContent = msg; t.style.display='block';
+  toastTimer = setTimeout(()=> t.style.display='none', ms);
+}
+
+/* =========================
+   Fetch + Normalize
+   ========================= */
+async function fetchData(){
+  showLoading();
+  try{
+    const url = new URL(BASE_URL); url.searchParams.set('action','list');
+    const res = await fetch(url.toString(), { cache: 'no-store' });
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+
+    // possible shapes
+    const arr = Array.isArray(json) ? json : (json && (json.data || json.items) ? (json.data || json.items) : []);
+    const mapped = (arr || []).map(r=>{
+      const photo = photoFromRaw(r);
+      // tentar extrair plantão de vários campos possíveis
+      const plantaoRaw = (r.plantao || r.plantão || r.shift || r.shift_name || r.shiftName || '').toString().trim();
+      const normalized = normalizePlantao(plantaoRaw);
+      return {
+        id: r.id || r.ID || '',
+        nome: r.nome || r.name || '',
+        cargo: r.cargo || r.funcao || r.role || '',
+        telefone: r.telefone || r.tel || r.phone || '',
+        email: r.email || '',
+        observacoes: r.observacoes || r.obs || r.observation || '',
+        plantaoRaw,
+        plantaoKey: normalized.key,
+        plantaoDisplay: normalized.display,
+        photo
+      };
+    });
+
+    DATA = mapped;
+    setLastUpdate();
+    applyFiltersAndRender();
+  } catch(err){
+    console.error(err);
+    showError(err.message || 'Erro desconhecido');
+  }
+}
+
+/* =========================
+   Filters & Search
+   ========================= */
+function applyFiltersAndRender(){
+  const q = ($('#search').value || '').trim().toLowerCase();
+  const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+  const plant = ($('#plantaoFilter').value || '').trim().toLowerCase();
+  const activeChip = $$('#chipGroup .chip.active')[0]?.dataset?.filter || 'all';
+
+  let list = DATA.slice();
+
+  // plantao filter: compare com chave canônica
+  if(plant) list = list.filter(i => (i.plantaoKey||'') === plant);
+
+  // chips
+  if(activeChip === 'withPhoto') list = list.filter(i => !!i.photo);
+  if(activeChip === 'noPhoto') list = list.filter(i => !i.photo);
+
+  // tokens search
+  if(tokens.length) list = list.filter(i => matchesTokens(i, tokens));
+
+  // sort by name
+  list.sort((a,b)=>(a.nome||'').localeCompare(b.nome||''));
+  renderCards(list);
+}
+
+/* =========================
+   interactions
+   ========================= */
+$('#search').addEventListener('input', debounce(()=> applyFiltersAndRender(), 160));
+$('#clearSearch').addEventListener('click', ()=>{ $('#search').value=''; applyFiltersAndRender(); });
+$('#plantaoFilter').addEventListener('change', applyFiltersAndRender);
+$$('#chipGroup .chip').forEach(ch=>{
+  ch.addEventListener('click', ()=>{
+    $$('#chipGroup .chip').forEach(x=>x.classList.remove('active'));
+    ch.classList.add('active');
+    applyFiltersAndRender();
+  });
+});
+// default active 'all'
+$$('#chipGroup .chip').forEach(x=> { if(x.dataset.filter==='all') x.classList.add('active') });
+
+/* debounce util */
+function debounce(fn, wait=200){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), wait); } }
+
+/* =========================
+   Lightbox
+   ========================= */
+const lb = $('#lightbox'), lbImg = $('#lbImg'), lbClose = $('#lbClose');
+function openLightbox(src, alt){
+  lbImg.src = src; lbImg.alt = alt || '';
+  lb.classList.add('show'); lb.focus();
+}
+lbClose.addEventListener('click', ()=> lb.classList.remove('show'));
+lb.addEventListener('click', (e)=>{ if(e.target === lb) lb.classList.remove('show'); });
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') lb.classList.remove('show'); });
+
+/* =========================
+   Init
+   ========================= */
+fetchData();
+
+/* Expose setLastUpdate (para debug) */
+window._brigada = { setLastUpdate, fetchData };
+
+</script>
+</body>
+</html>
